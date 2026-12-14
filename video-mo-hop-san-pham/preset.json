@@ -4,6 +4,8 @@
   "khung": "nen-mo",
   "doi_khung_giay": 0,
   "giu_tieng_goc": false,
+  "lam_sang": true,
+  "am_thanh": {"to_lufs": -14, "dinh_db": -1.5, "loc_thap_hz": 90},
   "phu_de": {"bat": true, "kieu": "karaoke", "vi_tri": 0.74, "co": 70, "in_hoa": true, "toi_da_chu": 5, "vien": 7, "bong": true},
   "chu": {
     "mo_dau": {"vi_tri": 0.17, "co": 92, "mau": "chu", "vien": 10, "xoay": 2},
@@ -11,6 +13,6 @@
     "nhan": {"vi_tri": 0.17, "co": 70, "nen": "chinh", "mau": "nhan"},
     "cta": {"vi_tri": 0.6, "co": 74, "nen": "nhan", "mau": "chinh"}
   },
-  "nhac": {"am_luong": 0.14, "khi_khong_loi": 0.7, "tu_tao": true, "loai": "ban-hang"},
+  "nhac": {"am_luong": 0.14, "khi_khong_loi": 0.7, "ha_khi_co_giong": true, "tu_tao": true, "loai": "ban-hang"},
   "the_ket_giay": 2.5
 }

@@ -139,7 +139,7 @@ def kiem_ke_hoach(kh_path, ghi=True):
                 continue
             ghi_ = {v for v in so_tu_chu(str(c.get('noi_dung', '')), ban_nghin=True) if v >= 1000}
             if ghi_ and not ghi_ & noi:
-                loi.append(f'chữ giá "{c.get("noi_dung")}" ({", ".join(f"{v:,}" for v in sorted(ghi_))}) khác lời đọc nói ({", ".join(f"{v:,}" for v in sorted(noi))}): sửa cho một bên đúng')
+                (loi if re.search(r'nghìn|ngàn|triệu|đồng|\d\s*(k|đ)\b', van_ban, re.I) else bao).append(f'chữ giá "{c.get("noi_dung")}" ({", ".join(f"{v:,}" for v in sorted(ghi_))}) khác lời đọc nói ({", ".join(f"{v:,}" for v in sorted(noi))}): sửa cho một bên đúng')
 
     # 4. chữ đè nhau cùng vị trí
     chu = kh.get('chu') or []

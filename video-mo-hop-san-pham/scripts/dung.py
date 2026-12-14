@@ -34,9 +34,11 @@ if '--chi-thoi-gian' not in sys.argv:   # máy kiểm trước khi dựng: nắn
     _kh = doc_json(KH_PATH)
     _th = doc_ho_so(_kh, GOC)
     _lc = quet(_kh, GOC, _th.get('nganh'), _th.get('cau_cam_rieng'), _th)
+    _cb = os.path.join(GOC, os.path.dirname(_kh.get('dau_ra', 'thanh-pham/video.mp4')), 'canh-bao.txt')
+    if os.path.exists(_cb):
+        os.remove(_cb)   # mỗi lần dựng ghi cảnh báo mới, không giữ cảnh báo của bản đã sửa
     if _lc:
         print(dinh_dang(_lc))
-        _cb = os.path.join(GOC, os.path.dirname(_kh.get('dau_ra', 'thanh-pham/video.mp4')), 'canh-bao.txt')
         os.makedirs(os.path.dirname(_cb), exist_ok=True)
         with open(_cb, 'a', encoding='utf-8') as fh:
             fh.write('=== Quét lời cấm ===\n' + dinh_dang(_lc) + '\n\n')
@@ -59,6 +61,7 @@ FADE_NOI = 0.02   # vuốt tiếng 20 ms đầu/cuối mỗi khúc cắt
 
 
 def duong(p):
+    p = os.path.expanduser(p)
     return p if os.path.isabs(p) else os.path.join(GOC, p)
 
 
@@ -503,7 +506,7 @@ def hop_pod(f):
     "giu_ngang": true thì giữ nguyên khung ngang (video 2 người ngồi hai bên, cắt giữa sẽ mất người)."""
     if not KH.get('giu_ngang'):
         return W, 900, 0, int(H * 0.22)   # trên khung chừa dải 9%–22% cho tiêu đề (9% đầu là thanh TikTok)
-    tt = thong_tin(f)
+    tt = thong_tin_anh(f, 3) if la_anh(f) else thong_tin(f)
     sc = min(W / tt['rong'], 1000 / tt['cao'])
     bw, bh = int(tt['rong'] * sc) // 2 * 2, int(tt['cao'] * sc) // 2 * 2
     return bw, bh, (W - bw) // 2, int(H * 0.40 - bh / 2)
@@ -903,7 +906,10 @@ if lop_tieng:
         nguong = max(0.001, min(1.0, 10 ** ((-9 - sau * 8 / 7) / 20)))   # nén 8:1 → hạ ≈ (mức giọng − ngưỡng) × 7/8; giọng chuẩn -14 LUFS thì lúc đang nói ≈ -9 dB
         fa.append('[gs]apad[gp]')   # giọng ngắn hơn nhạc: kéo dài bằng im lặng, không thì nhạc bị cắt cụt khi hết giọng
         fa.append(f'[nb][gp]sidechaincompress=threshold={nguong:.4f}:ratio=8:attack=15:release=800:detection=rms,asplit=2[nd][nd2]')
-        ra.append(('[nd2]', os.path.join(TMP, 'nhac-sau-ha.wav')))   # chỉ để kiểm tra / gỡ lỗi
+        if '--giu-tam' in sys.argv:   # chỉ để gỡ lỗi
+            ra.append(('[nd2]', os.path.join(TMP, 'nhac-sau-ha.wav')))
+        else:
+            fa[-1] = fa[-1].replace(',asplit=2[nd][nd2]', '[nd]')
         khac.append('[nd]')
     elif nhac_k is not None:
         khac.append('[nb]')
@@ -939,7 +945,11 @@ run(['ffmpeg', '-y', '-v', 'error', '-ss', f'{t_bia:.2f}', '-i', OUT, '-frames:v
 if '--giu-tam' not in sys.argv:
     shutil.rmtree(TMP, ignore_errors=True)
 from kiem_sau_dung import kiem_sau_dung, in_bao_cao   # máy kiểm sau dựng: độ to, câm, khung đen, chớp + ảnh 6 khung
-KSD = kiem_sau_dung(OUT)
-in_bao_cao(KSD)
+try:
+    KSD = kiem_sau_dung(OUT)
+    in_bao_cao(KSD)
+except Exception as e_:   # máy kiểm hỏng không được làm mất kết quả dựng
+    KSD = {}
+    print(f'Không kiểm được video sau dựng ({e_}); video vẫn đã ra, tự xem 3 khung đầu/giữa/cuối.')
 print(json.dumps({'video': OUT, 'bia': bia, 'anh_6_khung': KSD.get('anh'), 'kiem_dat': KSD.get('dat'), 'dai_giay': round(TONG, 1), 'so_khuc': len(segs), 'so_cum_phu_de': len(chunks),
                   'nhac': bool(NHAC), 'giong_doc': bool(GIONG)}, ensure_ascii=False))

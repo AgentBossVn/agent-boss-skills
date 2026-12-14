@@ -63,7 +63,7 @@ def chop_sang(video, dai, rong, cao):
     ar = ar[: len(ar) // (RONG_MAU * h) * RONG_MAU * h].reshape(-1, RONG_MAU * h)
     if len(ar) < 3:
         return []
-    s = ar.astype(np.float32).mean(axis=1)
+    s = ar.mean(axis=1, dtype=np.float32)   # không chép cả video sang float (video dài hết RAM)
     ra = []
     k_max = max(1, int(CHOP_DAI * CHOP_FPS + 0.99))
     for i in range(1, len(s) - 1):
@@ -105,6 +105,8 @@ def kiem_sau_dung(video, ra_anh=None):
         kq['cam'] = doan_cam(video, dai)
         if kq['lufs'] is None:
             bao.append('Không đo được độ to')
+        elif kq['lufs'] <= -60:   # cả video không có tiếng (chỉ ảnh/clip câm, không nhạc): không phải lỗi dựng
+            bao.append('Video không có tiếng (không nhạc, không giọng)')
         elif abs(kq['lufs'] - LUFS_DICH) > LUFS_LECH:
             loi.append(f'Tiếng {"nhỏ" if kq["lufs"] < LUFS_DICH else "to"} quá: {kq["lufs"]:.1f} LUFS (đích {LUFS_DICH:g})')
         elif abs(kq['lufs'] - LUFS_DICH) > 1:

@@ -102,7 +102,9 @@ def quet(ke_hoach, thu_muc, nganh=None, cau_cam_rieng=None, thuong_hieu=None, du
     nganh_dang = {'chung'} | ({nganh} if nganh else set())
     van_ban = thu_van_ban(ke_hoach, thu_muc, thuong_hieu or {})
     kq = []
-    nhom = [m for m in d['muc'] if nganh_dang & set(m['nganh'])]
+    # tên riêng của shop/sản phẩm ("Nhất Phát", "Đệ Nhất") không bị coi là lời cấm
+    ten = [re.escape(chuan(t.strip())[0]) for t in [(thuong_hieu or {}).get('ten')] + list((thuong_hieu or {}).get('ten_rieng') or []) if t and t.strip()]
+    nhom = [dict(m, ngoai_le=list(m.get('ngoai_le', [])) + ten) for m in d['muc'] if nganh_dang & set(m['nganh'])]
     for c in (cau_cam_rieng or []):
         if c and c.strip():
             nhom.append({'id': 'cau-tu-cam', 'muc': 'chan', 'mau': [re.escape(chuan(c.strip())[0])],
@@ -110,27 +112,28 @@ def quet(ke_hoach, thu_muc, nganh=None, cau_cam_rieng=None, thuong_hieu=None, du
                          'ly_do': f'Cụm "{c.strip()}" do chính bạn đặt cấm trong hồ sơ thương hiệu.',
                          'goi_y_thay': 'Đổi sang cách nói khác.',
                          'can_cu': [{'van_ban': 'Hồ sơ thương hiệu (cau_cam_rieng)', 'link': os.path.join(NHA, 'thuong-hieu.json')}]})
+    # "co_chung_nhan": cụm người dùng CÓ giấy tờ chứng minh (luật cho phép "nhất"… khi có tài liệu) → hạ CHẶN xuống CẢNH BÁO
+    duoc = [chuan(c.strip())[0] for c in ke_hoach.get('co_chung_nhan', []) if c and c.strip()]
     for nguon, vi_tri, vb in van_ban:
         co, khong = chuan(vb)
+        vung_duoc = [(x.start(), x.end()) for c in duoc for x in re.finditer(re.escape(c), co)]
         for m in nhom:
             for a, b in tim_o_ban(m, co, khong):
-                kq.append({'muc': m['muc'], 'id': m['id'], 'nguon': nguon, 'vi_tri': vi_tri, 'trich': doan_trich(vb, a, b),
-                           'ly_do': m['ly_do'], 'goi_y': m['goi_y_thay'], 'can_cu': can_cu_chu(m)})
+                x = {'muc': m['muc'], 'id': m['id'], 'nguon': nguon, 'vi_tri': vi_tri, 'trich': doan_trich(vb, a, b), 'cuoi': (vb, b),
+                     'ly_do': m['ly_do'], 'goi_y': m['goi_y_thay'], 'can_cu': can_cu_chu(m)}
+                if x['muc'] == 'chan' and m['id'] != 'cau-tu-cam' and any(p < b and a < q for p, q in vung_duoc):
+                    x['muc'], x['ly_do'] = 'canh_bao', x['ly_do'] + ' (Bạn ghi là có giấy tờ chứng minh: giữ sẵn để đưa khi bị hỏi.)'
+                kq.append(x)
     # luật "phải có": gom mọi chữ lại, thiếu thì báo
     tat_ca = chuan(' '.join(v for _, _, v in van_ban))[0]
     for m in d.get('bat_buoc', []):
         if nganh_dang & set(m['nganh']) and not any(re.search(p, tat_ca) for p in m['phai_co']):
             kq.append({'muc': m['muc'], 'id': m['id'], 'nguon': 'toàn video', 'vi_tri': 'toàn video', 'trich': '(không thấy câu này)',
                        'ly_do': m['ly_do'], 'goi_y': m['goi_y_thay'], 'can_cu': can_cu_chu(m)})
-    # cùng nhóm, cùng chỗ thì chỉ báo một lần
-    # "co_chung_nhan": cụm người dùng CÓ giấy tờ chứng minh (luật cho phép "nhất"… khi có tài liệu) → hạ CHẶN xuống CẢNH BÁO
-    duoc = [chuan(c)[0] for c in ke_hoach.get('co_chung_nhan', []) if c and c.strip()]
-    for x in kq:
-        if x['muc'] == 'chan' and x['id'] != 'cau-tu-cam' and any(c in chuan(x['trich'])[0] for c in duoc):
-            x['muc'], x['ly_do'] = 'canh_bao', x['ly_do'] + ' (Bạn ghi là có giấy tờ chứng minh: giữ sẵn để đưa khi bị hỏi.)'
+    # cùng nhóm, cùng chỗ (cùng điểm kết thúc: "nhất" và "tốt nhất" là một) thì chỉ báo một lần
     thay, gon = set(), []
     for x in kq:
-        k = (x['id'], x['vi_tri'], x['trich'])
+        k = (x['id'], x['vi_tri'], x.pop('cuoi', x['trich']))
         if k not in thay:
             thay.add(k)
             gon.append(x)

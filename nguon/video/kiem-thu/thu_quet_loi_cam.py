@@ -117,5 +117,14 @@ d = q.doc_json(os.path.join(SCRIPTS, 'loi-cam.json'))
 for m in d['muc'] + d['bat_buoc']:
     ok = m.get('can_cu') and all(c.get('van_ban') and c.get('link', '').startswith('http') for c in m['can_cu']) and m['muc'] in ('chan', 'canh_bao') and m.get('ly_do') and m.get('goi_y_thay')
     ca(f"dữ liệu {m['id']} đủ can_cu/lý do/gợi ý", bool(ok))
+# ca bắt được khi soát code 15/12
+_kh = lambda t, **k: {'chu': [{'tu': 0, 'den': 2, 'noi_dung': t, 'kieu': 'mo_dau'}], **k}
+_r = q.quet(_kh('Hàng tốt nhất. rẻ nhất hôm nay', co_chung_nhan=['tốt nhất']), '.', None, None, {})
+ca('co_chung_nhan chỉ hạ đúng cụm có giấy tờ, "rẻ nhất" vẫn chặn', sorted(x['muc'] for x in _r) == ['canh_bao', 'chan'], str(_r))
+_r = q.quet(_kh('Giày tốt nhất cho bạn, rẻ nhất hôm nay'), '.', None, None, {})
+ca('2 cụm "nhất" báo đúng 2 lần', len(_r) == 2, str(len(_r)))
+ca('tên shop có chữ "Nhất" không bị chặn', not q.quet(_kh('Nhất Phát shop xin chào'), '.', None, None, {'ten': 'Nhất Phát shop'}))
+ca('"không chứa kháng sinh" không bị chặn', not q.quet(_kh('Kem không chứa kháng sinh'), '.', 'my-pham', None, {}))
+
 print('\nCó ca SAI.' if sai else '\nTất cả OK.')
 sys.exit(1 if sai else 0)

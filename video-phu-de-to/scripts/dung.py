@@ -269,9 +269,12 @@ if KH.get('giong_doc'):
 elif PD.get('bat', True) and P.get('giu_tieng_goc', True):
     da_lay = set()
     for k, (f, a, b, ra) in enumerate(segs):
+        # chỗ lặng vừa cắt ngay trước khúc này (cùng đoạn): máy nghe có khi ghi giờ cả chữ lọt vào đó, tiếng thật nằm ở khúc này
+        lap = segs[k - 1][2] if k and SEG_DOAN[k - 1] == SEG_DOAN[k] and segs[k - 1][0] == f else \
+            min(a, float(KH['doan'][SEG_DOAN[k]].get('tu', 0)))   # khúc đầu của đoạn: từ "tu" của đoạn
         for ws, we, x in (phan_tich_cua(f).get('loi_noi') or []):
             # máy nghe hay ghi giờ đầu chữ sớm hơn thật → chữ bắt đầu trong chỗ lặng đã cắt mà còn ≥ 0,1 giây tiếng trong khúc vẫn giữ
-            if (SEG_DOAN[k], ws) not in da_lay and (a - 0.05 <= ws < b or (ws < a and min(we, b) - a >= 0.1)):
+            if (SEG_DOAN[k], ws) not in da_lay and (a - 0.05 <= ws < b or (ws < a and min(we, b) - a >= 0.1) or lap <= ws < a):
                 da_lay.add((SEG_DOAN[k], ws))
                 words.append([ra + max(0, ws - a), x, SEG_DOAN[k]])
 words.sort(key=lambda w: w[0])

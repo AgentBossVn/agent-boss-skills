@@ -10,11 +10,12 @@
 #   "nhac": "nhac.mp3",  "sua_chu": {"chữ sai": "chữ đúng"},  "tu_khoa": ["giảm giá"],  "the_ket": true,
 #   "thuong_hieu": "đường/dẫn/thuong-hieu.json"   (bỏ trống = ~/.agent-boss/thuong-hieu.json)
 #   "vi_tri_phu_de": 0.75   (tuỳ chọn, 0–1 theo chiều cao: dời phụ đề khi che miệng/mặt)
+#   Đoạn là ẢNH: {"file": "anh.jpg", "giay": 3} (jpg/png/webp) → cảnh có chuyển động chậm; có ảnh thì in cảnh báo + ghi thanh-pham/canh-bao.txt
 #   Tuỳ chọn thêm: "hien_dan": false trên chữ mo_dau (tắt hiện từng chữ) · "khung_tv": true trên doan (trích trước trong khung TV cũ) ·
 #   "phat_sang": ["ĐẶT TRƯỚC"] (tối đa 2 cụm: phụ đề chứa cụm đó có quầng sáng + sao) ·
 #   "bo_cuc": "podcast" + "tieu_de_co_dinh": ["DÒNG 1", "DÒNG 2"] + "the_ten": "Tên" (video ngang, hoặc preset "khung": "podcast")
 # }
-import asyncio, glob, json, os, random, re, shutil, sys
+import asyncio, glob, json, math, os, random, re, shutil, sys
 from chung import W, H, FPS, ENC, AENC, NHA, run, duong_ff, doc_json, ghi_json, thong_tin, preset, thuong_hieu, mau, tim_font, log  # nạp trước: tự đổi sang Python riêng
 import numpy as np
 from PIL import Image, ImageDraw, ImageFilter, ImageFont
@@ -25,6 +26,24 @@ from tao_nhac import tao_nhac
 
 KH_PATH = os.path.abspath(sys.argv[1])
 GOC = os.path.dirname(KH_PATH)
+if '--chi-thoi-gian' not in sys.argv:   # máy kiểm trước khi dựng: nắn chỗ nắn được, còn lỗi chặn thì dừng (khỏi dựng rồi dựng lại)
+    from kiem_ke_hoach import kiem_ke_hoach, in_tom_tat
+    from quet_loi_cam import quet, dinh_dang, doc_ho_so
+    _kq = kiem_ke_hoach(KH_PATH)
+    in_tom_tat(_kq)
+    _kh = doc_json(KH_PATH)
+    _th = doc_ho_so(_kh, GOC)
+    _lc = quet(_kh, GOC, _th.get('nganh'), _th.get('cau_cam_rieng'), _th)
+    _cb = os.path.join(GOC, os.path.dirname(_kh.get('dau_ra', 'thanh-pham/video.mp4')), 'canh-bao.txt')
+    if os.path.exists(_cb):
+        os.remove(_cb)   # mỗi lần dựng ghi cảnh báo mới, không giữ cảnh báo của bản đã sửa
+    if _lc:
+        print(dinh_dang(_lc))
+        os.makedirs(os.path.dirname(_cb), exist_ok=True)
+        with open(_cb, 'a', encoding='utf-8') as fh:
+            fh.write('=== Quét lời cấm ===\n' + dinh_dang(_lc) + '\n\n')
+    if _kq['loi'] or any(x['muc'] == 'chan' for x in _lc):
+        sys.exit('CHƯA DỰNG: sửa các mục ở trên trong ke-hoach.json rồi chạy lại.')
 KH = doc_json(KH_PATH)
 P = preset()
 TH = thuong_hieu(KH.get('thuong_hieu') and os.path.join(GOC, KH['thuong_hieu']))
@@ -36,12 +55,54 @@ os.makedirs(TMP, exist_ok=True)
 NHAN, CHINH, CHU = mau(TH['mau_nhan']), mau(TH['mau_chinh']), mau(TH['mau_chu'])
 
 
+NGUONG_TOI, DICH_SANG, GAMMA_TOI_DA = 0.30, 0.40, 1.8   # làm sáng: dưới 0,30 mới nâng; đích 0,40; gamma tối đa 1,8
+APCM = ['-c:a', 'pcm_s16le', '-ar', '48000', '-ac', '2']   # khúc trung gian để PCM: ghép bằng AAC dễ có tiếng "bụp" ở chỗ nối (AAC có độ trễ đầu/cuối)
+FADE_NOI = 0.02   # vuốt tiếng 20 ms đầu/cuối mỗi khúc cắt
+
+
 def duong(p):
+    p = os.path.expanduser(p)
     return p if os.path.isabs(p) else os.path.join(GOC, p)
 
 
 def fr(x):
     return round(x * FPS) / FPS
+
+
+ANH_DUOI = ('.jpg', '.jpeg', '.png', '.webp')
+
+
+def la_anh(f):
+    return f.lower().endswith(ANH_DUOI)
+
+
+def thong_tin_anh(f, giay):
+    """Ảnh coi như clip không tiếng dài 'giay' giây."""
+    from PIL import ImageOps
+    with Image.open(f) as im:
+        rong, cao = ImageOps.exif_transpose(im).size
+    return {'dai': giay, 'rong': rong, 'cao': cao, 'co_tieng': False}
+
+
+def ghi_canh_bao(dong):
+    """Ghi nối thêm 1 dòng vào thanh-pham/canh-bao.txt (tạo nếu chưa có; dòng đã có thì không ghi lại)."""
+    p = os.path.join(os.path.dirname(OUT), 'canh-bao.txt')
+    os.makedirs(os.path.dirname(p), exist_ok=True)
+    cu = open(p, encoding='utf-8').read().splitlines() if os.path.exists(p) else []
+    if dong not in cu:
+        with open(p, 'a', encoding='utf-8', newline='\n') as fh:
+            fh.write(dong + '\n')
+
+
+def do_sang(f, a, b):
+    """Độ sáng trung bình 0–1 của clip (hoặc ảnh) trong khoảng a–b giây; không đo được thì None."""
+    if la_anh(f):
+        x = np.asarray(Image.open(f).convert('L').resize((64, 64)), dtype=np.float32)
+    else:
+        raw = run(['ffmpeg', '-v', 'error', '-ss', f'{a:.3f}', '-t', f'{max(0.1, b - a):.3f}', '-i', f, '-vf', 'fps=2,scale=48:48,format=gray',
+                   '-f', 'rawvideo', '-'], nhi_phan=True).stdout
+        x = np.frombuffer(raw, np.uint8).astype(np.float32)
+    return float(x.mean() / 255) if x.size else None
 
 
 def phan_tich_cua(f):
@@ -92,8 +153,12 @@ SEG_DOAN = []   # khúc thứ i thuộc đoạn nào trong kế hoạch (phụ �
 SEG_VUNG = []   # khúc thứ i thuộc vùng tiếng nào (video gốc đổi micro giữa chừng) → (file, số vùng) hoặc None
 for so_doan, d in enumerate(KH['doan']):
     f = duong(d['file'])
-    tt = thong_tin(f)
-    a, b = float(d.get('tu', 0)), min(float(d.get('den', tt['dai'])), tt['dai'])
+    if la_anh(f):
+        tt = thong_tin_anh(f, float(d.get('giay', 3)))
+        a, b = 0.0, tt['dai']
+    else:
+        tt = thong_tin(f)
+        a, b = float(d.get('tu', 0)), min(float(d.get('den', tt['dai'])), tt['dai'])
     pt = phan_tich_cua(f)
     pt = pt if pt.get('file') == os.path.abspath(f) else {}
     if P.get('cat_lang') and tt['co_tieng'] and d.get('cat_lang', True):
@@ -148,6 +213,10 @@ if P.get('khop_nhip') and NHAC:  # cắt mỗi cảnh đúng vào phách nhạc
         moi, t = [], 0.0
         ngan, dai_nhat = P.get('canh_ngan_nhat', 0.8), P.get('canh_dai_nhat', 3.5)
         for f, a, b, _ in segs:
+            if la_anh(f):   # ảnh giữ đúng số giây kế hoạch đã ghi
+                moi.append([f, a, b, t])
+                t += b - a
+                continue
             dai = min(b - a, dai_nhat)
             ok = [n - t for n in nhip if ngan <= n - t <= dai]
             if ok:
@@ -203,9 +272,12 @@ if KH.get('giong_doc'):
 elif PD.get('bat', True) and P.get('giu_tieng_goc', True):
     da_lay = set()
     for k, (f, a, b, ra) in enumerate(segs):
+        # chỗ lặng vừa cắt ngay trước khúc này (cùng đoạn): máy nghe có khi ghi giờ cả chữ lọt vào đó, tiếng thật nằm ở khúc này
+        lap = segs[k - 1][2] if k and SEG_DOAN[k - 1] == SEG_DOAN[k] and segs[k - 1][0] == f else \
+            min(a, float(KH['doan'][SEG_DOAN[k]].get('tu', 0)))   # khúc đầu của đoạn: từ "tu" của đoạn
         for ws, we, x in (phan_tich_cua(f).get('loi_noi') or []):
             # máy nghe hay ghi giờ đầu chữ sớm hơn thật → chữ bắt đầu trong chỗ lặng đã cắt mà còn ≥ 0,1 giây tiếng trong khúc vẫn giữ
-            if (SEG_DOAN[k], ws) not in da_lay and (a - 0.05 <= ws < b or (ws < a and min(we, b) - a >= 0.1)):
+            if (SEG_DOAN[k], ws) not in da_lay and (a - 0.05 <= ws < b or (ws < a and min(we, b) - a >= 0.1) or lap <= ws < a):
                 da_lay.add((SEG_DOAN[k], ws))
                 words.append([ra + max(0, ws - a), x, SEG_DOAN[k]])
 words.sort(key=lambda w: w[0])
@@ -293,6 +365,13 @@ if '--chi-thoi-gian' in sys.argv:
     for c in chunks:
         print(f'{words[c[0]][0]:6.2f}  ' + ' '.join(hien(words[i][1]) for i in c))
     sys.exit()
+
+N_ANH = sum(1 for s_ in segs if la_anh(s_[0]))
+if N_ANH:
+    CANH_BAO_ANH = (f'Video có {N_ANH}/{len(segs)} đoạn là ảnh tĩnh: video toàn ảnh tĩnh dễ bị TikTok coi là nội dung chất lượng thấp '
+                    f'và hạn chế phân phối; nên xen thêm clip quay thật.')
+    log('CẢNH BÁO: ' + CANH_BAO_ANH)
+    ghi_canh_bao(CANH_BAO_ANH)
 
 
 # ---------- 3. vẽ chữ ----------
@@ -427,7 +506,7 @@ def hop_pod(f):
     "giu_ngang": true thì giữ nguyên khung ngang (video 2 người ngồi hai bên, cắt giữa sẽ mất người)."""
     if not KH.get('giu_ngang'):
         return W, 900, 0, int(H * 0.22)   # trên khung chừa dải 9%–22% cho tiêu đề (9% đầu là thanh TikTok)
-    tt = thong_tin(f)
+    tt = thong_tin_anh(f, 3) if la_anh(f) else thong_tin(f)
     sc = min(W / tt['rong'], 1000 / tt['cao'])
     bw, bh = int(tt['rong'] * sc) // 2 * 2, int(tt['cao'] * sc) // 2 * 2
     return bw, bh, (W - bw) // 2, int(H * 0.40 - bh / 2)
@@ -612,15 +691,19 @@ if PODCAST:
 os.makedirs(os.path.join(TMP, 'khuc'), exist_ok=True)
 ds = []
 for i, (f, a, b, ra) in enumerate(segs):
-    tt = thong_tin(f)
+    tt = thong_tin_anh(f, b - a) if la_anh(f) else thong_tin(f)
     z = ZS[i]
     zoom = f',crop=iw/{z}:ih/{z}:(iw-ow)/2:(ih-oh)*0.35,scale={W}:{H}' if z != 1.0 else ''
-    hau = ''   # vlog: mỗi cảnh mở đầu bằng cú phóng 1,08 → 1,0 trong 0,25 giây, cứ cảnh thứ 4 loé trắng 2 khung; "mau_sac": "am" = tông ấm nhẹ
+    hau = ''   # vlog: mỗi cảnh mở đầu bằng cú phóng 1,08 → 1,0 trong 0,25 giây (cắt cứng đúng phách, không loé trắng); "mau_sac": "am" = tông ấm nhẹ
+    if P.get('lam_sang'):   # clip quay tối: nâng gamma (không đẩy vùng sáng nên không cháy) đưa độ sáng trung bình về ~0,40
+        sang = do_sang(f, a, b)
+        if sang is not None and 0.01 < sang < NGUONG_TOI:
+            g = min(GAMMA_TOI_DA, math.log(sang) / math.log(DICH_SANG))
+            hau += f',eq=gamma={g:.2f}'
+            log(f'Làm sáng {os.path.basename(f)} (độ sáng {sang:.2f} → gamma {g:.2f})')
     if P.get('nhan_canh'):
         gt = '(1+0.08*max(0,1-t/0.25))'
         hau += f",scale=w='trunc({W}*{gt}/2)*2':h='trunc({H}*{gt}/2)*2':eval=frame,crop={W}:{H}"
-        if i % 4 == 3:
-            hau += ",drawbox=x=0:y=0:w=iw:h=ih:color=white@0.9:t=fill:enable='lt(t,0.06)'"
     if P.get('mau_sac') == 'am':
         hau += ',eq=saturation=1.08:contrast=1.04,colorbalance=rs=0.05:bs=-0.06:rm=0.04:bm=-0.05'
     nen_hex = '0x%02x%02x%02x' % CHINH[:3]
@@ -663,18 +746,31 @@ for i, (f, a, b, ra) in enumerate(segs):
         vf = f'[0:v]scale={W}:{H}:force_original_aspect_ratio=increase,crop={W}:{H}{zoom}{hau},setsar=1,fps={FPS}[v]'
     n = max(1, round((b - a) * FPS))
     dur = n / FPS
+    anh = la_anh(f)
+    if anh:   # ảnh → cảnh chuyển động chậm (zoom vào / zoom ra / lia ngang, xen kẽ); khung "nen-mo" thì ảnh lệch tỉ lệ nằm giữa nền mờ
+        so_anh = sum(1 for k_ in range(i) if la_anh(segs[k_][0]))
+        cd = ('zoom_in', 'zoom_out', 'lia')[so_anh % 3]
+        zz = {'zoom_out': f'1.15-0.15*on/{n}', 'lia': '1.15'}.get(cd, f'1+0.15*on/{n}')
+        xx = f'(iw-iw/zoom)*on/{n}' if cd == 'lia' else 'iw/2-(iw/zoom/2)'
+        if khung == 'nen-mo' and abs(tt['rong'] / tt['cao'] - W / H) > 0.05:
+            goc_v = (f'[0:v]split[a][b];[a]scale={W * 2}:{H * 2}:force_original_aspect_ratio=increase,crop={W * 2}:{H * 2},boxblur=80:4,eq=brightness=-0.1[bg];'
+                     f'[b]scale={W * 2}:{H * 2}:force_original_aspect_ratio=decrease[fg];[bg][fg]overlay=(W-w)/2:(H-h)/2')
+        else:
+            goc_v = f'[0:v]scale={W * 2}:{H * 2}:force_original_aspect_ratio=increase,crop={W * 2}:{H * 2}'
+        vf = f"{goc_v},zoompan=z='{zz}':x='{xx}':y='ih/2-(ih/zoom/2)':d=1:s={W}x{H}:fps={FPS}{hau},setsar=1,fps={FPS}[v]"
     if tt['co_tieng'] and P.get('giu_tieng_goc', True):
-        af = f';[0:a]aresample=48000,{CAN[i]}afade=t=in:d=0.015,afade=t=out:st={max(0, dur - 0.015):.3f}:d=0.015[a]'
+        af = f';[0:a]aresample=48000,{CAN[i]}afade=t=in:d={FADE_NOI},afade=t=out:st={max(0, dur - FADE_NOI):.3f}:d={FADE_NOI}[a]'
         vao = ['-ss', f'{a:.3f}', '-t', f'{dur:.3f}', '-i', f]
     else:
         af = ';[1:a]anull[a]'
-        vao = ['-ss', f'{a:.3f}', '-t', f'{dur:.3f}', '-i', f, '-f', 'lavfi', '-t', f'{dur:.3f}', '-i', 'anullsrc=r=48000:cl=stereo']
+        vao = (['-loop', '1', '-framerate', str(FPS), '-t', f'{dur:.3f}', '-i', f] if anh else ['-ss', f'{a:.3f}', '-t', f'{dur:.3f}', '-i', f]) + \
+              ['-f', 'lavfi', '-t', f'{dur:.3f}', '-i', 'anullsrc=r=48000:cl=stereo']
     if tv_png:
         vao += ['-loop', '1', '-framerate', str(FPS), '-i', tv_png]
         vf = vf.replace('NT:v', f"{vao.count('-i') - 1}:v")
-    p = os.path.join(TMP, 'khuc', f'k{i:03d}.mp4')
+    p = os.path.join(TMP, 'khuc', f'k{i:03d}.mov')
     run(['ffmpeg', '-y', '-v', 'error'] + vao + ['-filter_complex', vf + af, '-map', '[v]', '-map', '[a]',
-                                              '-frames:v', str(n)] + ENC + AENC + ['-t', f'{dur:.3f}', p])
+                                              '-frames:v', str(n)] + ENC + APCM + ['-t', f'{dur:.3f}', p])
     ds.append(p)
 
 if END:   # thẻ kết từ hồ sơ thương hiệu
@@ -692,14 +788,14 @@ if END:   # thẻ kết từ hồ sơ thương hiệu
     pthe = os.path.join(TMP, 'the-ket.png')
     the.convert('RGB').save(pthe)
     n = round(END * FPS)
-    p = os.path.join(TMP, 'khuc', 'the-ket.mp4')
+    p = os.path.join(TMP, 'khuc', 'the-ket.mov')
     run(['ffmpeg', '-y', '-v', 'error', '-loop', '1', '-i', pthe, '-f', 'lavfi', '-t', f'{END:.3f}', '-i', 'anullsrc=r=48000:cl=stereo',
          '-filter_complex', f"[0:v]scale=2160:3840,zoompan=z='1+0.03*on/{n}':x='iw/2-(iw/zoom/2)':y='ih/2-(ih/zoom/2)':d={n}:s={W}x{H}:fps={FPS},"
-         f"fade=t=in:st=0:d=0.3,setsar=1[v]", '-map', '[v]', '-map', '1:a', '-frames:v', str(n)] + ENC + AENC + ['-t', f'{END:.3f}', p])
+         f"fade=t=in:st=0:d=0.3,setsar=1[v]", '-map', '[v]', '-map', '1:a', '-frames:v', str(n)] + ENC + APCM + ['-t', f'{END:.3f}', p])
     ds.append(p)
 with open(os.path.join(TMP, 'khuc', 'list.txt'), 'w', encoding='utf-8') as fh:
     fh.writelines(f"file '{duong_ff(x)}'\n" for x in ds)
-nen_vid = os.path.join(TMP, 'nen.mp4')
+nen_vid = os.path.join(TMP, 'nen.mov')
 run(['ffmpeg', '-y', '-v', 'error', '-f', 'concat', '-safe', '0', '-i', os.path.join(TMP, 'khuc', 'list.txt'), '-c', 'copy', nen_vid])
 
 # ---------- 5. ghép chữ + tiếng ----------
@@ -735,24 +831,100 @@ for c in ANH:
 fc.append(f'{truoc_v}[cap]overlay=0:0:eof_action=pass,format=yuv420p[vout]')
 idx = 2 + len(lop_chu) + len(ANH)
 co_loi = bool(words) or bool(GIONG)
-tieng = []
+
+# ---- tiếng: xử lý từng lớp → đo độ to → trộn (nhạc tự hạ khi có giọng) → chuẩn hoá 2 lượt (đo rồi áp) ----
+# Đích: -14 LUFS tích hợp, đỉnh thật -1,5 dBTP (sau nén AAC vẫn ≤ -1). TikTok/Meta không công bố số riêng; -14 LUFS / -1 dBTP là chuẩn ngành.
+AT = P.get('am_thanh', {})
+LUFS, DINH = float(AT.get('to_lufs', -14)), float(AT.get('dinh_db', -1.5))
+CHUOI_GIONG = f"highpass=f={AT.get('loc_thap_hz', 80)}"   # chỉ cắt ù; KHÔNG chỉnh EQ/nén giọng (Đạt nghe 15/12: nén + tăng 3,2 kHz làm giọng mất tự nhiên)
+
+
+def ff_tieng(vao_a, loc, ra):
+    """ra = [(nhãn, file)]: mỗi nhãn của bộ lọc ghi ra 1 file wav float."""
+    maps = [x for nhan, p in ra for x in ('-map', nhan, '-c:a', 'pcm_f32le', '-ar', '48000', p)]
+    run(['ffmpeg', '-y', '-v', 'error'] + vao_a + ['-filter_complex', loc] + maps)
+
+
+def do_to(wav):
+    """Đo loudnorm lượt 1 → dict (input_i, input_tp, input_lra, input_thresh, target_offset); None nếu im lặng/không đo được."""
+    r = run(['ffmpeg', '-hide_banner', '-nostats', '-i', wav, '-af', f'loudnorm=I={LUFS}:TP={DINH}:LRA=11:print_format=json', '-f', 'null', '-'])
+    m = re.search(r'\{[^{}]*"input_i"[^{}]*\}', r.stderr, re.S)
+    try:
+        d = {k: float(v) for k, v in json.loads(m.group(0)).items() if k != 'normalization_type'}
+    except (AttributeError, ValueError):
+        return None
+    return d if all(math.isfinite(d.get(k, float('nan'))) for k in ('input_i', 'input_tp', 'input_lra', 'input_thresh')) else None
+
+
+def chinh_to(wav):
+    """dB cần tăng/giảm để lớp tiếng này về mức đích (0 nếu không đo được)."""
+    d = do_to(wav)
+    return max(-30.0, min(30.0, LUFS - d['input_i'])) if d else 0.0
+
+
+lop_tieng = []   # (file wav, vai: 'giong' | 'moi_truong' | 'nhac', dB chỉnh về đích)
 if P.get('giu_tieng_goc', True):
-    fc.append('[0:a]highpass=f=80,loudnorm=I=-14:TP=-1.5:LRA=9' + ('' if co_loi else ',volume=0.6') + '[goc]')
-    tieng.append('[goc]')
+    w = os.path.join(TMP, 'tieng-goc.wav')
+    ff_tieng(['-i', nen_vid], f'[0:a]{CHUOI_GIONG}[o]', [('[o]', w)])
+    lop_tieng.append((w, 'giong' if co_loi else 'moi_truong', chinh_to(w)))
 if GIONG:
-    vao += ['-i', GIONG]
+    w = os.path.join(TMP, 'tieng-giong-doc.wav')
     ms = int(TRE_GIONG * 1000)
-    fc.append(f'[{idx}:a]adelay={ms}|{ms},aresample=48000,loudnorm=I=-14:TP=-1.5[giong]')
-    tieng.append('[giong]')
-    idx += 1
+    ff_tieng(['-i', GIONG], f'[0:a]adelay={ms}|{ms},aresample=48000,{CHUOI_GIONG}[o]', [('[o]', w)])
+    lop_tieng.append((w, 'giong', chinh_to(w)))
 if NHAC:
-    vao += ['-stream_loop', '-1', '-i', NHAC]
-    al = P.get('nhac', {}).get('am_luong' if co_loi else 'khi_khong_loi', 0.18 if co_loi else 0.7)
-    fc.append(f'[{idx}:a]atrim=duration={TONG:.3f},asetpts=PTS-STARTPTS,aresample=48000,aformat=channel_layouts=stereo,'
-              f'loudnorm=I=-14:TP=-2,volume={al},afade=t=out:st={max(0, TONG - 1.2):.3f}:d=1.2[nhac]')
-    tieng.append('[nhac]')
-if tieng:
-    fc.append(''.join(tieng) + f'amix=inputs={len(tieng)}:normalize=0:duration=longest,atrim=duration={TONG:.3f},alimiter=limit=0.95[aout]')
+    w = os.path.join(TMP, 'tieng-nhac.wav')
+    ff_tieng(['-stream_loop', '-1', '-i', NHAC], f'[0:a]atrim=duration={TONG:.3f},asetpts=PTS-STARTPTS,aresample=48000,aformat=channel_layouts=stereo,'
+             f'afade=t=out:st={max(0, TONG - 1.2):.3f}:d=1.2[o]', [('[o]', w)])
+    lop_tieng.append((w, 'nhac', chinh_to(w)))
+
+TIENG_THO = os.path.join(TMP, 'tieng-tho.wav')
+DO_FINAL = None
+if lop_tieng:
+    vao_a, fa, giong, khac, nhac_k = [], [], [], [], None
+    for k, (w, vai, db) in enumerate(lop_tieng):
+        vao_a += ['-i', w]
+        if vai == 'nhac':
+            nhac_k = k
+            continue
+        # giọng: chỉnh độ to kiểu mềm như bản 1.3 (Đạt nghe 15/12: tăng thẳng rồi chặn đỉnh gắt làm giọng bẹt, kém tự nhiên)
+        chinh = f'loudnorm=I={LUFS}:TP={DINH}:LRA=9' if vai == 'giong' else f'volume={db:.2f}dB'
+        fa.append(f'[{k}:a]{chinh}' + (',volume=0.6' if vai == 'moi_truong' else '') + f'[l{k}]')
+        (giong if vai == 'giong' else khac).append(f'[l{k}]')
+    ra, ha = [('[mix]', TIENG_THO)], False
+    if nhac_k is not None:
+        cfg = P.get('nhac', {})
+        am, khi = cfg.get('am_luong', 0.18), cfg.get('khi_khong_loi', 0.7)
+        ha = bool(giong) and cfg.get('ha_khi_co_giong', False) and am < khi
+        nen = khi if (ha or not giong) else am   # hạ tự động: nền = mức "khi không lời", sidechain kéo xuống am_luong khi có giọng
+        fa.append(f'[{nhac_k}:a]volume={lop_tieng[nhac_k][2]:.2f}dB,volume={nen}[nb]')
+    if giong:
+        fa.append(''.join(giong) + (f'amix=inputs={len(giong)}:normalize=0:duration=longest' if len(giong) > 1 else 'anull') +
+                  (',asplit=2[gm][gs]' if ha else '[gm]'))
+        khac.append('[gm]')
+    if nhac_k is not None and ha:
+        sau = 20 * math.log10(khi / am)   # cần hạ bao nhiêu dB khi có giọng
+        nguong = max(0.001, min(1.0, 10 ** ((-9 - sau * 8 / 7) / 20)))   # nén 8:1 → hạ ≈ (mức giọng − ngưỡng) × 7/8; giọng chuẩn -14 LUFS thì lúc đang nói ≈ -9 dB
+        fa.append('[gs]apad[gp]')   # giọng ngắn hơn nhạc: kéo dài bằng im lặng, không thì nhạc bị cắt cụt khi hết giọng
+        fa.append(f'[nb][gp]sidechaincompress=threshold={nguong:.4f}:ratio=8:attack=15:release=800:detection=rms,asplit=2[nd][nd2]')
+        if '--giu-tam' in sys.argv:   # chỉ để gỡ lỗi
+            ra.append(('[nd2]', os.path.join(TMP, 'nhac-sau-ha.wav')))
+        else:
+            fa[-1] = fa[-1].replace(',asplit=2[nd][nd2]', '[nd]')
+        khac.append('[nd]')
+    elif nhac_k is not None:
+        khac.append('[nb]')
+    fa.append(''.join(khac) + f'amix=inputs={len(khac)}:normalize=0:duration=longest,atrim=duration={TONG:.3f},'
+              'alimiter=limit=0.708:attack=5:release=250:level=0[mix]')   # chặn đỉnh -3 dBFS (thả chậm cho khỏi bẹt) để bước chuẩn hoá đạt đích
+    ff_tieng(vao_a, ';'.join(fa), ra)
+    DO_FINAL = do_to(TIENG_THO)
+    vao += ['-i', TIENG_THO]
+    if DO_FINAL:   # lượt 2: áp số đo lượt 1 (linear) → không bơm, không rè
+        ln = (f"loudnorm=I={LUFS}:TP={DINH}:LRA=11:measured_I={DO_FINAL['input_i']}:measured_TP={DO_FINAL['input_tp']}:"
+              f"measured_LRA={DO_FINAL['input_lra']}:measured_thresh={DO_FINAL['input_thresh']}:offset={DO_FINAL.get('target_offset', 0)}:linear=true,")
+    else:
+        ln = ''
+    fc.append(f'[{idx}:a]{ln}aresample=48000[aout]')
 else:
     fc.append('[0:a]anull[aout]')
 with open(os.path.join(TMP, 'filter.txt'), 'w', encoding='utf-8') as fh:   # chỉ để xem lại khi gỡ lỗi
@@ -773,5 +945,12 @@ bia = os.path.splitext(OUT)[0] + '-bia.jpg'
 run(['ffmpeg', '-y', '-v', 'error', '-ss', f'{t_bia:.2f}', '-i', OUT, '-frames:v', '1', '-q:v', '2', bia])
 if '--giu-tam' not in sys.argv:
     shutil.rmtree(TMP, ignore_errors=True)
-print(json.dumps({'video': OUT, 'bia': bia, 'dai_giay': round(TONG, 1), 'so_khuc': len(segs), 'so_cum_phu_de': len(chunks),
+from kiem_sau_dung import kiem_sau_dung, in_bao_cao   # máy kiểm sau dựng: độ to, câm, khung đen, chớp + ảnh 6 khung
+try:
+    KSD = kiem_sau_dung(OUT)
+    in_bao_cao(KSD)
+except Exception as e_:   # máy kiểm hỏng không được làm mất kết quả dựng
+    KSD = {}
+    print(f'Không kiểm được video sau dựng ({e_}); video vẫn đã ra, tự xem 3 khung đầu/giữa/cuối.')
+print(json.dumps({'video': OUT, 'bia': bia, 'anh_6_khung': KSD.get('anh'), 'kiem_dat': KSD.get('dat'), 'dai_giay': round(TONG, 1), 'so_khuc': len(segs), 'so_cum_phu_de': len(chunks),
                   'nhac': bool(NHAC), 'giong_doc': bool(GIONG)}, ensure_ascii=False))

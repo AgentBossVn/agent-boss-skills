@@ -4,6 +4,7 @@
   "khung": "cat",
   "doi_khung_giay": 0,
   "giu_tieng_goc": false,
+  "am_thanh": {"to_lufs": -14, "dinh_db": -1.5, "loc_thap_hz": 90},
   "khop_nhip": true,
   "nhan_canh": true,
   "mau_sac": "am",

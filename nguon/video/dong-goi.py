@@ -17,6 +17,7 @@ for kieu in sorted(os.listdir(os.path.join(NGUON, 'kieu'))):
     dich = os.path.join(KHO, ten)
     shutil.rmtree(dich, ignore_errors=True)
     shutil.copytree(os.path.join(NGUON, 'core', 'scripts'), os.path.join(dich, 'scripts'), ignore=shutil.ignore_patterns('__pycache__'))
+    shutil.copytree(os.path.join(NGUON, 'core', 'tham-khao'), os.path.join(dich, 'tham-khao'))   # tệp con: Agent chỉ mở khi cần
     shutil.copy(os.path.join(src, 'preset.json'), dich)
     rieng = open(os.path.join(src, 'kieu.md'), encoding='utf-8').read()
     # gắn tác giả + phiên bản vào đầu SKILL.md (kiem_tra.py đọc số này để báo cập nhật)

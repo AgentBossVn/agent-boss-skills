@@ -1,0 +1,437 @@
+{
+  "phien_ban": "2026-12-15",
+  "luu_y": "CHẶN = cụm có điều luật quảng cáo cụ thể. CẢNH BÁO = rủi ro (luật chưa rõ, hoặc chính sách sàn thương mại điện tử, không phải điều luật). mau chạy trên chữ có dấu; mau_khong_dau chạy trên chữ đã bỏ dấu (chỉ dùng cụm không nhập nhằng). ngoai_le: nếu chỗ khớp nằm trong cụm này thì bỏ qua. Nguồn luật đã đọc: plans/reports/video-3-quet-loi-cam.md",
+  "nguon": {
+    "luat_qc": {
+      "van_ban": "Luật Quảng cáo 2012 (sửa đổi bởi Luật 75/2025/QH15, hiệu lực 01/01/2026; bản hợp nhất 88/VBHN-VPQH)",
+      "link": "https://luatvietnam.vn/thuong-mai/van-ban-hop-nhat-88-vbhn-vpqh-nam-2025-do-van-phong-quoc-hoi-ban-hanh-hop-nhat-luat-quang-cao-409764-d5.html"
+    },
+    "nd342": {
+      "van_ban": "Nghị định 342/2025/NĐ-CP hướng dẫn Luật Quảng cáo (hiệu lực 15/02/2026, thay NĐ 181/2013)",
+      "link": "https://hethongphapluat.com/nghi-dinh-342-2025-nd-cp-huong-dan-luat-quang-cao/chuong-2"
+    },
+    "nd38": {
+      "van_ban": "Nghị định 38/2021/NĐ-CP xử phạt vi phạm văn hoá và quảng cáo (bản hợp nhất 505/VBHN-BVHTTDL)",
+      "link": "https://luatvietnam.vn/vi-pham-hanh-chinh/van-ban-hop-nhat-505-vbhn-bvhttdl-249022-d5.html"
+    }
+  },
+  "muc": [
+    {
+      "id": "chung-nhat",
+      "nganh": [
+        "chung"
+      ],
+      "muc": "chan",
+      "mau": [
+        "\\bnhất\\b"
+      ],
+      "mau_khong_dau": [
+        "\\b(tot|duy|re|dep|manh|hay|ben|an toan|hieu qua|chat luong|uy tin|nhieu|lon) nhat\\b",
+        "\\bso mot\\b"
+      ],
+      "ngoai_le": [
+        "thống nhất",
+        "đồng nhất",
+        "hợp nhất",
+        "nhất quán",
+        "nhất định",
+        "nhất thiết",
+        "nhất trí",
+        "nhất loạt",
+        "nhất thời",
+        "nhất tâm",
+        "nhất mực",
+        "nhất cử",
+        "nhất nhất",
+        "nhất nguyên",
+        "thứ nhất",
+        "ít nhất",
+        "mới nhất",
+        "(?<!tốt )(?<!duy )(?<!hay )(?<!đẹp )(?<!rẻ )(?<!mạnh )(?<!hiệu quả )nhất là"
+      ],
+      "ly_do": "Dùng chữ \"nhất\" (tốt nhất, rẻ nhất, duy nhất...) mà không có giấy tờ chứng minh là bị cấm.",
+      "goi_y_thay": "Đổi thành \"rất tốt\", \"giá dễ chịu\", \"được nhiều khách tin dùng\". Nếu có giấy chứng nhận, giải thưởng hoặc số liệu của bên độc lập thì giữ lại và ghi rõ nguồn.",
+      "can_cu": [
+        {
+          "van_ban": "Luật Quảng cáo, Điều 8 khoản 11 (cấm dùng \"nhất\", \"duy nhất\", \"tốt nhất\", \"số một\" khi không có tài liệu hợp pháp chứng minh)",
+          "link": "https://luatvietnam.vn/thuong-mai/van-ban-hop-nhat-88-vbhn-vpqh-nam-2025-do-van-phong-quoc-hoi-ban-hanh-hop-nhat-luat-quang-cao-409764-d5.html"
+        },
+        {
+          "van_ban": "NĐ 38/2021/NĐ-CP Điều 34 khoản 2 điểm a (phạt 10-20 triệu đồng; mức có thể đã đổi theo NĐ 128/2022, chưa kiểm)",
+          "link": "https://luatvietnam.vn/vi-pham-hanh-chinh/van-ban-hop-nhat-505-vbhn-bvhttdl-249022-d5.html"
+        }
+      ]
+    },
+    {
+      "id": "chung-so-mot",
+      "nganh": [
+        "chung"
+      ],
+      "muc": "chan",
+      "mau": [
+        "\\bsố (một|1|01)\\b(?= (việt nam|thị trường|thế giới|về |trên |tại |ngành|trong))",
+        "\\bsố một\\b",
+        "\\bno\\.? ?1\\b",
+        "\\btop 1\\b",
+        "\\bđệ nhất\\b"
+      ],
+      "ly_do": "\"Số một\" / \"No.1\" / \"Top 1\" cũng là xưng nhất, cần giấy tờ chứng minh.",
+      "goi_y_thay": "Nói điều kiểm chứng được: \"đã có hơn 1.000 khách mua\" (nếu đúng), \"được nhiều khách chọn\".",
+      "can_cu": [
+        {
+          "van_ban": "Luật Quảng cáo, Điều 8 khoản 11 (\"số một\")",
+          "link": "https://luatvietnam.vn/thuong-mai/van-ban-hop-nhat-88-vbhn-vpqh-nam-2025-do-van-phong-quoc-hoi-ban-hanh-hop-nhat-luat-quang-cao-409764-d5.html"
+        }
+      ]
+    },
+    {
+      "id": "chung-100-phan-tram",
+      "nganh": [
+        "chung"
+      ],
+      "muc": "chan",
+      "mau": [
+        "(cam kết|đảm bảo|bảo đảm|chắc chắn)\\s+(100\\s?%|(một )?trăm phần trăm)",
+        "(100\\s?%|(một )?trăm phần trăm)\\s+(hiệu quả|thành công|có kết quả|khỏi|hết|đảm bảo|cam kết|chắc chắn)",
+        "(hiệu quả|thành công|khỏi|hết|có kết quả)\\s+(100\\s?%|(một )?trăm phần trăm)"
+      ],
+      "mau_khong_dau": [
+        "(cam ket|dam bao|bao dam)\\s+100\\s?%"
+      ],
+      "ly_do": "Hứa chắc \"100%\" hiệu quả / thành công là hứa sai sự thật, gây hiểu nhầm cho người mua.",
+      "goi_y_thay": "Nói đúng điều có thật: \"nhiều khách phản hồi tốt\", \"hoàn tiền nếu không đúng mô tả\". Kết quả mỗi người một khác.",
+      "can_cu": [
+        {
+          "van_ban": "Luật Quảng cáo, Điều 8 khoản 9 (cấm quảng cáo không đúng hoặc gây nhầm lẫn về chất lượng, công dụng) và Điều 19 (nội dung quảng cáo phải trung thực, chính xác; sửa đổi 2025)",
+          "link": "https://luatvietnam.vn/tin-van-ban-moi/da-co-luat-quang-cao-sua-doi-2025-so-75-2025-qh15-186-102769-article.html"
+        },
+        {
+          "van_ban": "NĐ 38/2021/NĐ-CP Điều 34 khoản 5 (phạt 60-80 triệu đồng với quảng cáo sai hoặc gây nhầm lẫn; mức có thể đã đổi, chưa kiểm)",
+          "link": "https://luatvietnam.vn/vi-pham-hanh-chinh/van-ban-hop-nhat-505-vbhn-bvhttdl-249022-d5.html"
+        }
+      ]
+    },
+    {
+      "id": "chung-hua-chac-ket-qua",
+      "nganh": [
+        "chung"
+      ],
+      "muc": "canh_bao",
+      "mau": [
+        "cam kết (giảm|trắng|hết|khỏi|có kết quả|hiệu quả|thành công|tăng|đẹp)",
+        "(chắc chắn|đảm bảo) (có kết quả|hiệu quả|khỏi|hết|giảm|trắng)"
+      ],
+      "ly_do": "Hứa chắc kết quả dễ bị coi là gây hiểu nhầm. Chưa phải điều luật cấm đích danh nên chỉ cảnh báo.",
+      "goi_y_thay": "Nói \"giúp\", \"hỗ trợ\" và ghi \"kết quả tuỳ cơ địa\".",
+      "can_cu": [
+        {
+          "van_ban": "Luật Quảng cáo, Điều 8 khoản 9 (quảng cáo gây nhầm lẫn). Cụm này là rủi ro, không có điều luật nêu đích danh.",
+          "link": "https://luatvietnam.vn/thuong-mai/van-ban-hop-nhat-88-vbhn-vpqh-nam-2025-do-van-phong-quoc-hoi-ban-hanh-hop-nhat-luat-quang-cao-409764-d5.html"
+        }
+      ]
+    },
+    {
+      "id": "chung-tu-tuong-duong-nhat",
+      "nganh": [
+        "chung"
+      ],
+      "muc": "canh_bao",
+      "mau": [
+        "\\bhàng đầu\\b",
+        "\\bđầu bảng\\b",
+        "\\bvô địch\\b",
+        "\\bđộc quyền\\b",
+        "\\bmới nhất\\b"
+      ],
+      "ly_do": "Chữ có nghĩa gần với \"nhất\". Luật chỉ nêu đích danh \"nhất\", \"duy nhất\", \"tốt nhất\", \"số một\"; các chữ này là rủi ro nếu không chứng minh được.",
+      "goi_y_thay": "Chỉ giữ nếu đúng sự thật và có giấy tờ (ví dụ \"mẫu mới ra mắt tháng 12\"). Không thì đổi sang cách nói không so sánh.",
+      "can_cu": [
+        {
+          "van_ban": "Luật Quảng cáo, Điều 8 khoản 11 (gần nghĩa, không nêu đích danh các chữ này; mức cảnh báo)",
+          "link": "https://luatvietnam.vn/thuong-mai/van-ban-hop-nhat-88-vbhn-vpqh-nam-2025-do-van-phong-quoc-hoi-ban-hanh-hop-nhat-luat-quang-cao-409764-d5.html"
+        }
+      ]
+    },
+    {
+      "id": "chung-so-sanh",
+      "nganh": [
+        "chung"
+      ],
+      "muc": "canh_bao",
+      "mau": [
+        "hơn hẳn (các|mọi|những)",
+        "vượt trội hơn",
+        "không (đâu|loại nào) bằng",
+        "hơn (tất cả|mọi) (loại|hãng|sản phẩm)",
+        "tốt hơn (các|mọi|hàng)"
+      ],
+      "ly_do": "So sánh trực tiếp với hàng cùng loại chỉ được làm khi có tài liệu chứng minh.",
+      "goi_y_thay": "Nói ưu điểm của sản phẩm mình, không đặt cạnh hàng khác.",
+      "can_cu": [
+        {
+          "van_ban": "Luật Quảng cáo, Điều 8 khoản 10 (so sánh với hàng cùng loại khi không có căn cứ hợp pháp)",
+          "link": "https://luatvietnam.vn/thuong-mai/van-ban-hop-nhat-88-vbhn-vpqh-nam-2025-do-van-phong-quoc-hoi-ban-hanh-hop-nhat-luat-quang-cao-409764-d5.html"
+        }
+      ]
+    },
+    {
+      "id": "chung-hua-thu-nhap",
+      "nganh": [
+        "chung"
+      ],
+      "muc": "canh_bao",
+      "mau": [
+        "(cam kết|đảm bảo|bảo đảm) (thu nhập|lợi nhuận|lãi|doanh thu|có lời|có lãi|đầu ra|việc làm)",
+        "làm giàu (nhanh|dễ)",
+        "kiếm tiền (dễ dàng|nhanh chóng|không cần)",
+        "không (cần vốn|rủi ro)",
+        "bảo toàn vốn",
+        "lãi \\d+\\s?%\\s?/\\s?(ngày|tuần|tháng)"
+      ],
+      "ly_do": "Hứa chắc thu nhập, lợi nhuận hoặc không rủi ro dễ bị coi là sai sự thật hoặc lừa đảo.",
+      "goi_y_thay": "Kể câu chuyện có thật kèm \"kết quả mỗi người một khác\"; không đưa con số hứa hẹn.",
+      "can_cu": [
+        {
+          "van_ban": "Luật Quảng cáo, Điều 8 khoản 9 (gây nhầm lẫn). Không có điều luật riêng về hứa thu nhập trong tài liệu đã đọc; mức cảnh báo.",
+          "link": "https://luatvietnam.vn/thuong-mai/van-ban-hop-nhat-88-vbhn-vpqh-nam-2025-do-van-phong-quoc-hoi-ban-hanh-hop-nhat-luat-quang-cao-409764-d5.html"
+        }
+      ]
+    },
+    {
+      "id": "lien-he-sdt",
+      "nganh": [
+        "chung"
+      ],
+      "muc": "canh_bao",
+      "mau": [
+        "(?<![\\d.])(?:\\+?84|0)[\\s.\\-]?[35789]\\d(?:[\\s.\\-]?\\d){7}(?!\\d)",
+        "(?<!\\d)1[89]00[\\s.\\-]?\\d{4,6}(?!\\d)",
+        "\\b(số điện thoại|sđt|hotline)\\b"
+      ],
+      "ly_do": "Có số điện thoại / hotline trên video.",
+      "goi_y_thay": "Đăng trên Facebook, trang riêng thì để được. Nếu đăng lên TikTok Shop, Shopee... thì sàn cấm dẫn khách ra ngoài sàn (có thể bị gỡ video hoặc phạt shop); khi đó bỏ số ra, hướng khách bấm giỏ hàng.",
+      "can_cu": [
+        {
+          "van_ban": "Chính sách của sàn thương mại điện tử, KHÔNG phải điều luật. Chưa đọc được trang chính thức của sàn, chỉ đọc bài tổng hợp (BigSeller, Sapo, FPT Shop).",
+          "link": "https://www.sapo.vn/blog/nhung-tu-bi-cam-tren-tiktok"
+        }
+      ]
+    },
+    {
+      "id": "lien-he-zalo-kenh-khac",
+      "nganh": [
+        "chung"
+      ],
+      "muc": "canh_bao",
+      "mau": [
+        "\\bzalo\\b",
+        "\\bmessenger\\b",
+        "\\bfanpage\\b",
+        "\\bfacebook\\b",
+        "\\binstagram\\b",
+        "\\btelegram\\b",
+        "\\binbox\\b",
+        "nhắn tin (qua|trên|vào) (fb|page)"
+      ],
+      "ly_do": "Có nhắc Zalo / Facebook / kênh khác trên video.",
+      "goi_y_thay": "Đăng ở kênh riêng thì để được. Đăng lên TikTok Shop, Shopee... thì sàn cấm dẫn khách sang kênh khác; khi đó bỏ đi.",
+      "can_cu": [
+        {
+          "van_ban": "Chính sách của sàn thương mại điện tử, KHÔNG phải điều luật. Chưa đọc được trang chính thức của sàn, chỉ đọc bài tổng hợp (BigSeller, FPT Shop).",
+          "link": "https://fptshop.com.vn/tin-tuc/danh-gia/tu-cam-san-pham-bi-cam-ban-tren-shopee-183095"
+        }
+      ]
+    },
+    {
+      "id": "lien-he-link",
+      "nganh": [
+        "chung"
+      ],
+      "muc": "canh_bao",
+      "mau": [
+        "https?://\\S+",
+        "\\bwww\\.\\S+",
+        "\\b[a-z0-9][a-z0-9\\-]*\\.(?:com|vn|net|org|shop|store|link|info|biz|xyz|app|vn)\\b(?:/\\S*)?",
+        "\\bbit\\.ly/\\S+",
+        "\\b[\\w.\\-]+@[\\w\\-]+\\.[a-z]{2,}\\b",
+        "(?<![\\w.@])@[a-z0-9_.]{3,}",
+        "\\b(website|trang web)\\b",
+        "\\blink (ở|trong|dưới|bio|tại|mô tả|bình luận)",
+        "(bấm|click|vào|truy cập) (vào )?link"
+      ],
+      "ly_do": "Có link, tên trang web, email hoặc @tên tài khoản trên video.",
+      "goi_y_thay": "Đăng trên kênh riêng thì để được. Đăng lên TikTok Shop, Shopee... thì sàn cấm đưa link ra ngoài sàn; khi đó bỏ đi.",
+      "can_cu": [
+        {
+          "van_ban": "Chính sách của sàn thương mại điện tử, KHÔNG phải điều luật. Chưa đọc được trang chính thức của sàn, chỉ đọc bài tổng hợp (Viettel Store, Sapo).",
+          "link": "https://viettelstore.vn/tin-tuc/danh-sach-cac-tu-bi-cam-tren-tiktok-shop"
+        }
+      ]
+    },
+    {
+      "id": "suc-khoe-nhu-thuoc",
+      "nganh": [
+        "my-pham",
+        "thuc-pham-chuc-nang"
+      ],
+      "muc": "chan",
+      "mau": [
+        "\\b(chữa|điều trị|đặc trị|trị liệu)\\b",
+        "\\btrị (mụn|nám|sẹo|thâm|tàn nhang|rụng tóc|gàu|nấm|viêm|ngứa|dị ứng|bệnh|dứt điểm|khỏi)",
+        "(như|thay thế|mạnh hơn|hiệu quả hơn) thuốc\\b",
+        "\\b(thần dược|tiên dược)\\b",
+        "\\b(khỏi|hết) bệnh\\b",
+        "\\bkháng sinh\\b"
+      ],
+      "ngoai_le": [
+        "thay thế thuốc chữa bệnh",
+        "(không|chẳng|ko) (chứa|có|dùng|sử dụng|pha) (chất )?kháng sinh"
+      ],
+      "ly_do": "Nói sản phẩm chữa bệnh / điều trị / như thuốc. Mỹ phẩm và thực phẩm chức năng không phải thuốc nên không được nói vậy.",
+      "goi_y_thay": "Mỹ phẩm: \"giúp da trông đều màu hơn\", \"hỗ trợ làm sạch\". Thực phẩm chức năng: \"hỗ trợ bổ sung dưỡng chất\" kèm câu \"Thực phẩm này không phải là thuốc và không có tác dụng thay thế thuốc chữa bệnh\".",
+      "can_cu": [
+        {
+          "van_ban": "NĐ 342/2025/NĐ-CP Điều 4 khoản 2 (mỹ phẩm không được gây hiểu nhầm là thuốc)",
+          "link": "https://hethongphapluat.com/nghi-dinh-342-2025-nd-cp-huong-dan-luat-quang-cao/chuong-2"
+        },
+        {
+          "van_ban": "NĐ 342/2025/NĐ-CP Điều 5 khoản 3 điểm b (thực phẩm: khuyến cáo không phải là thuốc, không thay thế thuốc chữa bệnh)",
+          "link": "https://hethongphapluat.com/nghi-dinh-342-2025-nd-cp-huong-dan-luat-quang-cao/chuong-2"
+        },
+        {
+          "van_ban": "Luật Quảng cáo, Điều 8 khoản 9 (gây nhầm lẫn về công dụng)",
+          "link": "https://luatvietnam.vn/thuong-mai/van-ban-hop-nhat-88-vbhn-vpqh-nam-2025-do-van-phong-quoc-hoi-ban-hanh-hop-nhat-luat-quang-cao-409764-d5.html"
+        }
+      ]
+    },
+    {
+      "id": "suc-khoe-hua-hieu-qua",
+      "nganh": [
+        "my-pham",
+        "thuc-pham-chuc-nang"
+      ],
+      "muc": "canh_bao",
+      "mau": [
+        "\\b(sạch|hết|xoá sạch|xóa sạch|biến mất) (mụn|nám|sẹo|thâm|nếp nhăn|tàn nhang)",
+        "giảm \\d+\\s?(kg|cân)\\s+(trong|sau)",
+        "hỗ trợ điều trị",
+        "(phòng|ngừa|ngăn ngừa) (bệnh|ung thư)",
+        "\\b(ung thư|tiểu đường|huyết áp|mỡ máu|gút|viêm khớp|đau dạ dày)\\b",
+        "(bác sĩ|dược sĩ|chuyên gia da liễu) .{0,15}(khuyên dùng|khuyến cáo|tin dùng|giới thiệu|chứng nhận)"
+      ],
+      "ly_do": "Hứa hết hẳn / giảm số cân cụ thể, nhắc tên bệnh hoặc dựa vào bác sĩ để bán dễ bị coi là nói như thuốc.",
+      "goi_y_thay": "Nói \"hỗ trợ\", \"giúp\", ghi \"kết quả tuỳ cơ địa\"; không nêu tên bệnh; không dùng tên hay hình bác sĩ nếu không có giấy tờ.",
+      "can_cu": [
+        {
+          "van_ban": "NĐ 342/2025/NĐ-CP Điều 4 (mỹ phẩm; khoản 4 về dùng tên, hình bác sĩ, cơ sở y tế: điều kiện chi tiết chưa kiểm) và Điều 5 (thực phẩm). Cụm này là rủi ro, không điều luật nào nêu đích danh.",
+          "link": "https://hethongphapluat.com/nghi-dinh-342-2025-nd-cp-huong-dan-luat-quang-cao/chuong-2"
+        }
+      ]
+    },
+    {
+      "id": "thuc-pham-chua-benh",
+      "nganh": [
+        "thuc-pham"
+      ],
+      "muc": "canh_bao",
+      "mau": [
+        "\\b(chữa|điều trị|đặc trị)\\b",
+        "(thay thế|như) thuốc\\b",
+        "\\b(thần dược|tiên dược)\\b"
+      ],
+      "ly_do": "Thực phẩm thường không phải thuốc, nói chữa bệnh dễ bị coi là sai sự thật.",
+      "goi_y_thay": "Mô tả hương vị, nguyên liệu, cách dùng; không nói công dụng chữa bệnh.",
+      "can_cu": [
+        {
+          "van_ban": "NĐ 342/2025/NĐ-CP Điều 5 (yêu cầu nội dung quảng cáo thực phẩm) và Luật Quảng cáo Điều 8 khoản 9. Chưa tìm được câu cấm đích danh cho thực phẩm thường; mức cảnh báo.",
+          "link": "https://hethongphapluat.com/nghi-dinh-342-2025-nd-cp-huong-dan-luat-quang-cao/chuong-2"
+        }
+      ]
+    },
+    {
+      "id": "y-te-hua-khoi",
+      "nganh": [
+        "y-te"
+      ],
+      "muc": "canh_bao",
+      "mau": [
+        "chữa khỏi",
+        "khỏi hẳn",
+        "dứt điểm",
+        "không tái phát",
+        "vĩnh viễn",
+        "không (đau|biến chứng|tác dụng phụ)",
+        "an toàn tuyệt đối"
+      ],
+      "ly_do": "Hứa chữa khỏi hẳn / không biến chứng / không tác dụng phụ dễ bị coi là gây hiểu nhầm về kết quả điều trị.",
+      "goi_y_thay": "Nói cách làm và điều kiện (\"phù hợp với ai\", \"cần bác sĩ thăm khám\"); không hứa kết quả.",
+      "can_cu": [
+        {
+          "van_ban": "Luật Quảng cáo Điều 8 khoản 9; NĐ 342/2025/NĐ-CP Điều 8, 9 (nội dung quảng cáo thiết bị y tế, dịch vụ khám chữa bệnh). Chưa đọc được luật chuyên ngành y tế; mức cảnh báo.",
+          "link": "https://hethongphapluat.com/nghi-dinh-342-2025-nd-cp-huong-dan-luat-quang-cao/chuong-2"
+        }
+      ]
+    },
+    {
+      "id": "giao-duc-hua-dau-ra",
+      "nganh": [
+        "giao-duc"
+      ],
+      "muc": "canh_bao",
+      "mau": [
+        "(cam kết|đảm bảo|bảo đảm) (đỗ|đậu|đầu ra|việc làm|thu nhập|lương|điểm|giỏi|thành thạo)",
+        "(đỗ|đậu) 100\\s?%",
+        "ra trường có việc làm ngay",
+        "học (xong|là) (có việc|kiếm được|có thu nhập)",
+        "(lương|thu nhập) (từ )?\\d+\\s?(triệu|tr)"
+      ],
+      "ly_do": "Hứa đỗ chắc, chắc có việc làm hoặc chắc có thu nhập sau khoá học dễ bị coi là sai sự thật.",
+      "goi_y_thay": "Nói nội dung khoá học và cái học viên làm được trong buổi học; kể kết quả thật của học viên cũ kèm \"kết quả mỗi người một khác\".",
+      "can_cu": [
+        {
+          "van_ban": "Luật Quảng cáo Điều 8 khoản 9 và Điều 19 (trung thực, chính xác). Chưa tìm được điều luật giáo dục riêng cấm các cụm này; mức cảnh báo.",
+          "link": "https://luatvietnam.vn/tin-van-ban-moi/da-co-luat-quang-cao-sua-doi-2025-so-75-2025-qh15-186-102769-article.html"
+        }
+      ]
+    }
+  ],
+  "bat_buoc": [
+    {
+      "id": "tpcn-thieu-khuyen-cao",
+      "nganh": [
+        "thuc-pham-chuc-nang"
+      ],
+      "muc": "chan",
+      "phai_co": [
+        "không phải (là )?thuốc"
+      ],
+      "ly_do": "Quảng cáo thực phẩm bảo vệ sức khoẻ bắt buộc có câu \"Thực phẩm này không phải là thuốc và không có tác dụng thay thế thuốc chữa bệnh\" mà video chưa có câu này (cả lời đọc, chữ trên hình và phụ đề).",
+      "goi_y_thay": "Thêm một dòng chữ trên hình (cỡ chữ không nhỏ hơn chữ chính, màu tương phản nền) và đọc câu đó: \"Thực phẩm này không phải là thuốc và không có tác dụng thay thế thuốc chữa bệnh.\"",
+      "can_cu": [
+        {
+          "van_ban": "NĐ 342/2025/NĐ-CP Điều 5 khoản 3 điểm b (quảng cáo thực phẩm bảo vệ sức khoẻ phải có khuyến cáo này). Phạt theo NĐ 115/2018/NĐ-CP (số điều và mức phạt chưa kiểm được).",
+          "link": "https://hethongphapluat.com/nghi-dinh-342-2025-nd-cp-huong-dan-luat-quang-cao/chuong-2"
+        }
+      ]
+    },
+    {
+      "id": "tpcn-thieu-ten-loai",
+      "nganh": [
+        "thuc-pham-chuc-nang"
+      ],
+      "muc": "canh_bao",
+      "phai_co": [
+        "thực phẩm bảo vệ sức khỏe",
+        "thực phẩm bảo vệ sức khoẻ"
+      ],
+      "ly_do": "Quảng cáo thực phẩm bảo vệ sức khoẻ cần ghi rõ cụm \"Thực phẩm bảo vệ sức khỏe\"; video chưa có.",
+      "goi_y_thay": "Thêm cụm \"Thực phẩm bảo vệ sức khỏe\" vào tên sản phẩm trên hình (ví dụ \"Thực phẩm bảo vệ sức khỏe X\").",
+      "can_cu": [
+        {
+          "van_ban": "NĐ 342/2025/NĐ-CP Điều 5 khoản 2 (đọc qua công cụ tóm tắt trang, nên đối chiếu lại văn bản gốc). Thực phẩm bảo vệ sức khoẻ còn phải đăng ký nội dung quảng cáo trước khi chạy: không kiểm tra được ở đây.",
+          "link": "https://hethongphapluat.com/nghi-dinh-342-2025-nd-cp-huong-dan-luat-quang-cao/chuong-2"
+        }
+      ]
+    }
+  ]
+}

@@ -33,3 +33,9 @@ jobs:
           git diff --exit-code -- 'video-*' || { echo "Chưa chạy nguon/video/dong-goi.py sau khi sửa nguồn"; exit 1; }
       - name: Dựng thử 3 kiểu video
         run: python nguon/video/kiem-thu/chay.py
+      - name: Thử máy kiểm kế hoạch, kiểm sau dựng, chấm cảnh
+        run: python nguon/video/kiem-thu/thu_may_kiem.py
+      - name: Thử quét lời cấm
+        run: python nguon/video/kiem-thu/thu_quet_loi_cam.py
+      - name: Thử âm thanh, làm sáng, đoạn ảnh
+        run: python nguon/video/kiem-thu/thu_dung_am_thanh.py

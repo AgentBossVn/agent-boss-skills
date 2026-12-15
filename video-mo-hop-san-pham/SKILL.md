@@ -75,7 +75,7 @@ Lệnh chạy từ thư mục skill (gọi là `<SKILL>`). macOS gõ `python3`, 
 
 Trước khi dựng, máy tự kiểm kế hoạch (nắn chỗ cắt giữa chữ, bắt giá lệch lời đọc, tệp thiếu) và **quét lời cấm** theo luật quảng cáo Việt Nam. Mục CHẶN ("tốt nhất", "cam kết 100%", mỹ phẩm nói chữa bệnh…) → máy dừng; sửa kế hoạch theo gợi ý rồi chạy lại. Mục CẢNH BÁO (số điện thoại, Zalo, link trên hình…) → vẫn dựng; nói lại với người dùng (đăng sàn TMĐT thì sàn cấm dẫn khách ra ngoài). Mọi cảnh báo nằm ở `thanh-pham/canh-bao.txt`.
 
-Ra `thanh-pham/video.mp4` (1080×1920, tiếng chuẩn −14 LUFS cho TikTok/Reels, giọng lọc ù và rõ trên loa điện thoại) và `video-bia.jpg`.
+Ra `thanh-pham/video.mp4` (1080×1920, tiếng chuẩn −14 LUFS cho TikTok/Reels, giọng lọc ù, đỉnh tiếng an toàn khi sàn nén lại) và `video-bia.jpg`.
 
 ### Bước 5. Tự soát rồi giao
 

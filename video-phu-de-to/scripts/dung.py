@@ -836,8 +836,7 @@ co_loi = bool(words) or bool(GIONG)
 # Đích: -14 LUFS tích hợp, đỉnh thật -1,5 dBTP (sau nén AAC vẫn ≤ -1). TikTok/Meta không công bố số riêng; -14 LUFS / -1 dBTP là chuẩn ngành.
 AT = P.get('am_thanh', {})
 LUFS, DINH = float(AT.get('to_lufs', -14)), float(AT.get('dinh_db', -1.5))
-CHUOI_GIONG = (f"highpass=f={AT.get('loc_thap_hz', 90)}:poles=2,equalizer=f=300:t=q:w=1:g=-2,equalizer=f=3200:t=q:w=1.2:g=2.5,"
-               'acompressor=threshold=0.09:ratio=3:attack=8:release=120:makeup=2')   # cắt ù, bớt ồm, rõ chữ trên loa điện thoại, nén nhẹ
+CHUOI_GIONG = f"highpass=f={AT.get('loc_thap_hz', 80)}"   # chỉ cắt ù; KHÔNG chỉnh EQ/nén giọng (Đạt nghe 15/12: nén + tăng 3,2 kHz làm giọng mất tự nhiên)
 
 
 def ff_tieng(vao_a, loc, ra):
@@ -888,13 +887,15 @@ if lop_tieng:
         if vai == 'nhac':
             nhac_k = k
             continue
-        fa.append(f'[{k}:a]volume={db:.2f}dB' + (',volume=0.6' if vai == 'moi_truong' else '') + f'[l{k}]')
+        # giọng: chỉnh độ to kiểu mềm như bản 1.3 (Đạt nghe 15/12: tăng thẳng rồi chặn đỉnh gắt làm giọng bẹt, kém tự nhiên)
+        chinh = f'loudnorm=I={LUFS}:TP={DINH}:LRA=9' if vai == 'giong' else f'volume={db:.2f}dB'
+        fa.append(f'[{k}:a]{chinh}' + (',volume=0.6' if vai == 'moi_truong' else '') + f'[l{k}]')
         (giong if vai == 'giong' else khac).append(f'[l{k}]')
     ra, ha = [('[mix]', TIENG_THO)], False
     if nhac_k is not None:
         cfg = P.get('nhac', {})
         am, khi = cfg.get('am_luong', 0.18), cfg.get('khi_khong_loi', 0.7)
-        ha = bool(giong) and cfg.get('ha_khi_co_giong', True) and am < khi
+        ha = bool(giong) and cfg.get('ha_khi_co_giong', False) and am < khi
         nen = khi if (ha or not giong) else am   # hạ tự động: nền = mức "khi không lời", sidechain kéo xuống am_luong khi có giọng
         fa.append(f'[{nhac_k}:a]volume={lop_tieng[nhac_k][2]:.2f}dB,volume={nen}[nb]')
     if giong:
@@ -914,7 +915,7 @@ if lop_tieng:
     elif nhac_k is not None:
         khac.append('[nb]')
     fa.append(''.join(khac) + f'amix=inputs={len(khac)}:normalize=0:duration=longest,atrim=duration={TONG:.3f},'
-              'alimiter=limit=0.708:attack=5:release=60:level=0[mix]')   # chặn đỉnh -3 dBFS để bước chuẩn hoá đạt đích mà không phải nén thêm
+              'alimiter=limit=0.708:attack=5:release=250:level=0[mix]')   # chặn đỉnh -3 dBFS (thả chậm cho khỏi bẹt) để bước chuẩn hoá đạt đích
     ff_tieng(vao_a, ';'.join(fa), ra)
     DO_FINAL = do_to(TIENG_THO)
     vao += ['-i', TIENG_THO]

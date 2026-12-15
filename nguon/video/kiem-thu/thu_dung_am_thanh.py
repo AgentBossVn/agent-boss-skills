@@ -27,6 +27,11 @@ def skill(kieu):
     d = os.path.join(T, 'sk-' + kieu)
     shutil.copytree(os.path.join(GOC, 'core', 'scripts'), os.path.join(d, 'scripts'), ignore=shutil.ignore_patterns('__pycache__'))
     shutil.copy(os.path.join(GOC, 'kieu', kieu, 'preset.json'), d)
+    if kieu == 'mo-hop-san-pham':   # hạ nhạc khi có giọng mặc định TẮT (Đạt nghe 15/12: nhạc phồng giữa câu, kém tự nhiên) → bật riêng để thử
+        p = os.path.join(d, 'preset.json')
+        pr = json.load(open(p, encoding='utf-8'))
+        pr['nhac']['ha_khi_co_giong'] = True
+        json.dump(pr, open(p, 'w', encoding='utf-8'), ensure_ascii=False)
     return d
 
 

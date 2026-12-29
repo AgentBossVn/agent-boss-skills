@@ -93,7 +93,7 @@ Theo khuôn `references/loi-nho-mau.md` (bối cảnh, góc máy, ánh sáng, ch
 Mẹo riêng từng đường: cuối `references/loi-nho-mau.md`.
 
 ## Bước 4 — Vẽ (LẦN LƯỢT, không chạy song song — sổ không khoá)
-- **Gói ChatGPT:** `python scripts/ve-anh-goi-chatgpt.py --loi-nho loi-nho/canh-1.txt --mau anh-hang/a.png anh-hang/nhan.png --ti-le 4:5 --ra ve/canh-1-a.png` (~1–2,5 phút/ảnh). Codex báo model mặc định "not supported when using Codex with a ChatGPT account" → thêm `--model <1 tên trong ~/.codex/models_cache.json>` (15/11/2026 dùng được `gpt-5.6-sol`).
+- **Gói ChatGPT:** `python scripts/ve-anh-goi-chatgpt.py --loi-nho loi-nho/canh-1.txt --mau anh-hang/a.png anh-hang/nhan.png --ti-le 4:5 --ra ve/canh-1-a.png` (~1–2,5 phút/ảnh). Codex báo model mặc định "not supported when using Codex with a ChatGPT account" → thêm `--model <1 tên trong ~/.codex/models_cache.json>` (OpenAI đổi tên liên tục, luôn lấy tên đang có trong tệp đó).
 - **Gói Gemini:** `python scripts/ve-anh-goi-google.py --loi-nho loi-nho/canh-1.txt --mau anh-hang/a.png anh-hang/nhan.png --ti-le 4:5 --ra ve/canh-1-a.png` (1–4 phút/ảnh; agy hay vẽ 2–3 bản, máy lấy bản cuối).
 - **Claude tự dựng bằng code** (không AI vẽ):
   1. Tách nền ảnh hãng nền trơn: Mac → `swift scripts/tach-nen-san-pham.swift anh-hang/a.png phang/vat.png 0.5 0.5` (2 số = 1 điểm trên sản phẩm, tỉ lệ ảnh; ~6 giây). Windows, hoặc Vision lấy nhầm vật → `python scripts/tach-nen-don-gian.py anh-hang/a.png phang/vat.png` (còn dính bóng đổ dưới đáy → thêm `--nguong 40`). Mở xem trên nền tối: mép sạch, không mất góc hộp; lỗ xuyên (quai cốc, quai túi) không bị lấp mảng trắng (máy đơn giản lấp → dùng đường khác).

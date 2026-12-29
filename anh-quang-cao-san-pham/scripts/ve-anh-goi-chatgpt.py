@@ -5,7 +5,7 @@
 # (chỉ đúng phiên này: Codex khác chạy cùng lúc không lẫn ảnh). Lỗi / hết lượt → in "LỖI …", thoát mã 1.
 # Đo 14/11/2026: ~2–2,5 phút/ảnh, ~35 nghìn token gói/ảnh.
 # Chạy: python ve-anh-goi-chatgpt.py --loi-nho loi-nho/canh-1.txt --mau anh-hang/a.png --ti-le 4:5 --ra ve/canh-1-a.png
-#       [--model gpt-5.6-sol]  (chỉ khi Codex báo model mặc định "not supported when using Codex with a ChatGPT account":
+#       [--model <tên>]  (chỉ khi Codex báo model mặc định "not supported when using Codex with a ChatGPT account":
 #        chọn 1 model trong ~/.codex/models_cache.json)
 import sys
 if sys.platform == 'win32':  # in tiếng Việt qua ống không vỡ (Windows mặc định cp1252)
